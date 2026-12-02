@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtext</title>
+<style>
+:root, [data-theme="dark"] {
+  --bg: #0c0d11;
+  --sidebar: #101117;
+  --panel: #15171e;
+  --panel-2: #1b1e27;
+  --panel-3: #222632;
+  --border: #252935;
+  --border-strong: #323849;
+  --text: #eceef4;
+  --muted: #8a90a2;
+  --faint: #5d6374;
+  --accent: #7c6cff;
+  --accent-2: #4f8dff;
+  --accent-soft: rgba(124,108,255,.14);
+  --accent-text: #b4abff;
+  --success: #2fd27a;
+  --success-soft: rgba(47,210,122,.12);
+  --danger: #ff5a6a;
+  --danger-soft: rgba(255,90,106,.12);
+  --warn: #ffb020;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -12px rgba(0,0,0,.6);
+  --input: #0f1117;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f3f4f8;
+  --sidebar: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f7f8fb;
+  --panel-3: #eef0f5;
+  --border: #e4e7ee;
+  --border-strong: #d3d8e3;
+  --text: #141620;
+  --muted: #646b7d;
+  --faint: #9aa0b0;
+  --accent: #6a58f5;
+  --accent-2: #3d7bf2;
+  --accent-soft: rgba(106,88,245,.10);
+  --accent-text: #5a47e6;
+  --success: #16a35a;
+  --success-soft: rgba(22,163,90,.10);
+  --danger: #e23b4d;
+  --danger-soft: rgba(226,59,77,.08);
+  --warn: #c27c00;
+  --shadow: 0 1px 2px rgba(20,22,32,.04), 0 8px 24px -14px rgba(20,22,32,.18);
+  --input: #ffffff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Layout ---------- */
+.app { display: grid; grid-template-columns: 252px 1fr; height: 100vh; }
+.sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 22px 14px 16px;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 26px; }
+.logo { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 6px 18px -6px rgba(57,255,136,.35); }
+.brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; }
+.brand-ver { color: var(--faint); font-size: 12px; white-space: nowrap; }
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav-label { color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 14px 12px 6px; }
+.nav button {
+  display: flex; align-items: center; gap: 12px;
+  border: 0; background: none; cursor: pointer;
+  padding: 10px 12px; border-radius: 10px;
+  color: var(--muted); font-weight: 500; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav button:hover { background: var(--panel-2); color: var(--text); }
+.nav button.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.nav button.active svg { stroke: var(--accent-text); }
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.mini-status {
+  border: 1px solid var(--border); background: var(--panel); border-radius: 12px;
+  padding: 12px; display: flex; gap: 10px; align-items: center; font-size: 12.5px;
+}
+.mini-status b { display: block; font-size: 13px; }
+.mini-status span { color: var(--muted); }
+.theme-switch { display: flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.theme-switch button { flex: 1; border: 0; background: none; cursor: pointer; padding: 6px; border-radius: 7px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; }
+.theme-switch button.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+.theme-switch svg { width: 15px; height: 15px; }
+
+.main { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 32px; border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.topbar h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; font-weight: 700; }
+.topbar p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.topbar .spacer { flex: 1; }
+.game-pill {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--border); background: var(--panel);
+  border-radius: 12px; padding: 4px 6px 4px 12px; color: var(--muted);
+}
+.game-pill svg { width: 18px; height: 18px; }
+.game-pill select { border: 0; background: none; padding: 6px 4px; font-weight: 600; color: var(--text); outline: none; max-width: 260px; cursor: pointer; }
+.game-pill select option { background: var(--panel); color: var(--text); }
+.content { flex: 1; overflow: auto; padding: 26px 32px 40px; user-select: text; }
+.content::-webkit-scrollbar { width: 10px; }
+.content::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 3px solid var(--bg); }
+.page { display: none; max-width: 1480px; margin: 0 auto; }
+.page.active { display: block; animation: fade .18s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.grid { display: grid; gap: 18px; }
+.g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.span-2 { grid-column: span 2; }
+@media (max-width: 1180px) { .g-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } .g-main, .g-2, .g-3 { grid-template-columns: 1fr; } .span-2 { grid-column: auto; } }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); padding: 20px 22px;
+}
+.card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.card-head .ic {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-text); flex: none;
+}
+.card-head h3 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.card-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.card-head .right { margin-left: auto; display: flex; gap: 8px; }
+.sep { height: 1px; background: var(--border); margin: 16px -22px; }
+
+/* ---------- Form rows ---------- */
+.row { display: flex; align-items: center; gap: 14px; padding: 11px 0; }
+.row + .row { border-top: 1px solid var(--border); }
+.row .lbl { flex: 1; min-width: 0; }
+.row .lbl b { display: block; font-weight: 600; font-size: 13.5px; }
+.row .lbl span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+.row .ctl { display: flex; align-items: center; gap: 10px; flex: none; }
+
+select.sel, input.txt, textarea.txt {
+  background: var(--input); border: 1px solid var(--border-strong); border-radius: 10px;
+  padding: 8px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+select.sel { padding-right: 34px; appearance: none; cursor: pointer; min-width: 200px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a90a2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; }
+select.sel option { background: var(--panel); }
+select.sel:focus, input.txt:focus, textarea.txt:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea.txt { width: 100%; resize: vertical; font: 13px/1.6 "Cascadia Mono", Consolas, monospace; min-height: 220px; }
+
+/* toggle */
+.switch { position: relative; width: 42px; height: 24px; flex: none; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+.switch i { position: absolute; inset: 0; background: var(--panel-3); border: 1px solid var(--border-strong); border-radius: 99px; transition: .2s; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: .2s; }
+.switch input:checked + i { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+.switch input:checked + i::after { transform: translateX(18px); }
+.switch input:disabled + i { opacity: .45; }
+
+/* segmented */
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; cursor: pointer; padding: 6px 12px; border-radius: 7px; color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+[data-theme="dark"] .seg button.on { background: var(--panel-3); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* range */
+.range { display: flex; align-items: center; gap: 12px; }
+.range input { -webkit-appearance: none; width: 190px; height: 6px; border-radius: 9px; background: var(--panel-3); outline: none; cursor: pointer; }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.range output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+
+/* color */
+.color { position: relative; width: 38px; height: 30px; border-radius: 9px; border: 1px solid var(--border-strong); overflow: hidden; cursor: pointer; }
+.color input { position: absolute; inset: -8px; width: 60px; height: 50px; border: 0; padding: 0; cursor: pointer; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text);
+  padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+  transition: background .15s, border-color .15s, transform .05s, opacity .15s; white-space: nowrap;
+}
+.btn:hover { background: var(--panel-3); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -8px var(--accent); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); filter: brightness(1.08); }
+.btn-danger { background: var(--danger); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -8px var(--danger); }
+.btn-danger:hover { background: var(--danger); filter: brightness(1.08); }
+.btn-ghost { background: none; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--panel-2); color: var(--text); }
+.btn-lg { padding: 12px 22px; font-size: 14.5px; border-radius: 12px; }
+.btn-xl { padding: 16px 30px; font-size: 16px; border-radius: 14px; min-width: 200px; }
+.btn-xl svg { width: 20px; height: 20px; }
+
+.kbd {
+  display: inline-flex; align-items: center; gap: 4px; font: 600 12px/1 "Segoe UI", system-ui, sans-serif;
+  border: 1px solid var(--border-strong); border-bottom-width: 2px; background: var(--panel-2);
+  padding: 5px 8px; border-radius: 7px; color: var(--text); white-space: nowrap;
+}
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; padding: 3px 9px; border-radius: 99px; background: var(--panel-3); color: var(--muted); white-space: nowrap; }
+.badge.ok { background: var(--success-soft); color: var(--success); }
+.badge.ai { background: var(--accent-soft); color: var(--accent-text); }
+.badge.err { background: var(--danger-soft); color: var(--danger); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
+.dot.on { background: var(--success); box-shadow: 0 0 0 0 var(--success); animation: pulse 1.8s infinite; }
+.dot.err { background: var(--danger); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,210,122,.55); } 70% { box-shadow: 0 0 0 9px rgba(47,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(47,210,122,0); } }
+.muted { color: var(--muted); }
+.note { font-size: 12.5px; color: var(--muted); }
+.note.err { color: var(--danger); }
+.note.ok { color: var(--success); }
+.hidden { display: none !important; }
+
+/* ---------- Dashboard ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 28px; padding: 28px 30px;
+  background:
+    radial-gradient(800px 300px at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    radial-gradient(600px 260px at 100% 100%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 60%),
+    var(--panel);
+}
+.hero .st { flex: 1; min-width: 0; }
+.hero .st .k { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.hero .st h2 { margin: 8px 0 4px; font-size: 26px; letter-spacing: -.02em; line-height: 1.2; }
+.hero .st p { margin: 0; color: var(--muted); max-width: 720px; }
+.hero .st p.err { color: var(--danger); }
+.hero .acts { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tile { display: flex; flex-direction: column; gap: 10px; }
+.tile .t-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.tile .t-head .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+.tile .t-head .ic svg { width: 16px; height: 16px; }
+.tile .val { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.tile .sub { color: var(--muted); font-size: 12.5px; min-height: 19px; }
+.tile .t-act { margin-top: auto; }
+
+.history { width: 100%; border-collapse: collapse; }
+.history td { padding: 11px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+.history tr:first-child td { border-top: 0; }
+.history tr { cursor: pointer; }
+.history tr:hover td { background: var(--panel-2); }
+.history td:first-child { width: 90px; padding-left: 4px; }
+.history .tr { font-weight: 550; }
+.history .src { color: var(--muted); font-size: 12.5px; }
+.empty { text-align: center; color: var(--muted); padding: 34px 10px; }
+.empty svg { width: 34px; height: 34px; stroke-width: 1.4; color: var(--faint); display: block; margin: 0 auto 10px; }
+
+/* ---------- Areas ---------- */
+.area { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
+.area + .area { border-top: 1px solid var(--border); }
+.area .num { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); flex: none; }
+.area.set .num { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.area .info { flex: 1; min-width: 0; }
+.area .info b { display: block; }
+.area .info span { color: var(--muted); font-size: 12.5px; }
+.area .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.auto-tag { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 0 6px; }
+
+/* ---------- Appearance preview ---------- */
+.preview {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%),
+    radial-gradient(120% 70% at 70% 30%, #e0915a 0%, #8c4a3c 28%, #2b2440 60%, #121322 100%);
+}
+.preview .hills { position: absolute; inset: auto 0 0 0; height: 48%; background: #15142a;
+  clip-path: polygon(0 38%, 9% 30%, 18% 40%, 27% 22%, 36% 36%, 44% 28%, 55% 44%, 64% 26%, 73% 38%, 82% 20%, 91% 34%, 100% 26%, 100% 100%, 0 100%); }
+.preview .hills::after { content: ""; position: absolute; inset: 0; background: #0b0b18;
+  clip-path: polygon(0 62%, 12% 52%, 24% 64%, 38% 50%, 50% 62%, 63% 48%, 77% 60%, 90% 50%, 100% 58%, 100% 100%, 0 100%); }
+.preview .sun { position: absolute; width: 14%; aspect-ratio: 1; border-radius: 50%; right: 22%; top: 18%; background: radial-gradient(circle, #ffd59a, #ff9f5a 60%, transparent 62%); filter: blur(.5px); }
+.preview .region { position: absolute; border: 1.5px dashed rgba(255,214,0,.75); border-radius: 6px; left: 20%; width: 60%; top: 78%; height: 14%; }
+.preview .sub-wrap { position: absolute; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+.preview .sub { text-align: center; white-space: pre-line; border-radius: 8px; line-height: 1.25; }
+.preview .orig { position: absolute; left: 0; right: 0; top: 80%; text-align: center; color: #fff; font: 600 13px/1.3 "Segoe UI", sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; opacity: .85; }
+.preview .tag { position: absolute; top: 12px; left: 12px; }
+
+/* ---------- Hotkeys ---------- */
+.hk { display: flex; align-items: center; gap: 16px; padding: 13px 0; }
+.hk + .hk { border-top: 1px solid var(--border); }
+.hk .name { flex: 1; }
+.hk .name span { display: block; color: var(--muted); font-size: 12.5px; }
+.hk-cap {
+  min-width: 190px; justify-content: center; border-style: dashed;
+}
+.hk-cap.capturing { border-color: var(--accent); border-style: solid; color: var(--accent-text); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ---------- Engine cards ---------- */
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choice label {
+  border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; display: flex; gap: 12px;
+  transition: border-color .15s, background .15s;
+}
+.choice label:hover { border-color: var(--border-strong); }
+.choice input { display: none; }
+.choice label.on { border-color: var(--accent); background: var(--accent-soft); }
+.choice .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); flex: none; margin-top: 2px; position: relative; }
+.choice label.on .radio { border-color: var(--accent); }
+.choice label.on .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.choice b { display: block; }
+.choice span { color: var(--muted); font-size: 12.5px; }
+.cmp-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.cmp-box { border: 1px solid var(--border); background: var(--panel-2); border-radius: 12px; padding: 14px; min-height: 92px; }
+.cmp-box .h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+/* ---------- Modal & toast ---------- */
+.modal-bg { position: fixed; inset: 0; background: rgba(5,6,10,.6); backdrop-filter: blur(4px); display: grid; place-items: center; z-index: 50; animation: fade .15s; }
+.modal { width: min(460px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+.modal h3 { margin: 0 0 6px; font-size: 17px; }
+.modal p { margin: 0 0 16px; color: var(--muted); }
+.modal input.txt { width: 100%; }
+.modal .acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.update-banner {
+  max-width: 1480px; margin: 0 auto 18px; display: flex; align-items: center; gap: 16px;
+  padding: 14px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+  background: linear-gradient(90deg, var(--success-soft), transparent 70%), var(--panel); box-shadow: var(--shadow);
+}
+.update-banner .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--success-soft); color: var(--success); flex: none; }
+.update-banner .tx { flex: 1; min-width: 0; }
+.update-banner .tx b { display: block; }
+.update-banner .tx span { color: var(--muted); font-size: 12.5px; }
+.bar { height: 6px; border-radius: 9px; background: var(--panel-3); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--success), #2bd4a8); transition: width .2s; }
+.brand-ver.clickable { cursor: pointer; }
+.brand-ver.clickable:hover { color: var(--text); }
+.upd-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--success); margin-left: 6px; vertical-align: middle; box-shadow: 0 0 0 3px var(--success-soft); }
+.notes { white-space: pre-wrap; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; max-height: 160px; overflow: auto; font-size: 12.5px; color: var(--muted); margin-top: 10px; user-select: text; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--panel-3); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 16px; border-radius: 12px; box-shadow: var(--shadow); transition: .2s; z-index: 60; font-weight: 550; display: flex; gap: 8px; align-items: center; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast svg { color: var(--success); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15h6M15 15h2M7 11h2M11 11h6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 20 9.5 5h1L16 20M6.3 14.5h7.4"/><circle cx="18.5" cy="16.5" r="2.5"/><path d="M21 13.5V20"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3 5h10M8 3v2M5 5c.5 3.5 3 6.5 6.5 8M11 5c-.5 4-3.5 7.5-7.5 9.5"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.4-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.4 2L14.5 14h-5l-1.1 1.5A3.5 3.5 0 0 1 2 13.5V12a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 11h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.5 18a9.5 9.5 0 1 1 17 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7a3.5 3.5 0 0 0 6 0zM17 7l-3 7a3.5 3.5 0 0 0 6 0zM8 21h8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logo" alt="" src="data:image/png;base64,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">
+      <div><div class="brand-name">Overtext</div><div class="brand-ver clickable" id="ver" title="Hakkında ve güncellemeler">Sürüm</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="home" class="active"><svg class="i"><use href="#i-home"/></svg>Ana sayfa</button>
+      <button data-page="areas"><svg class="i"><use href="#i-crop"/></svg>Alanlar</button>
+      <button data-page="look"><svg class="i"><use href="#i-type"/></svg>Görünüm</button>
+      <button data-page="translate"><svg class="i"><use href="#i-lang"/></svg>Çeviri</button>
+      <button data-page="glossary"><svg class="i"><use href="#i-book"/></svg>Sözlük</button>
+      <button data-page="keys"><svg class="i"><use href="#i-key"/></svg>Kısayollar</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="mini-status"><div class="dot" id="miniDot"></div><div><b id="miniTitle">Hazır</b><span id="miniSub">Çeviri kapalı</span></div></div>
+      <div class="theme-switch" id="themeSwitch">
+        <button data-theme-set="dark"><svg class="i"><use href="#i-moon"/></svg>Koyu</button>
+        <button data-theme-set="light"><svg class="i"><use href="#i-sun"/></svg>Açık</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="pageTitle">Ana sayfa</h1><p id="pageSub"></p></div>
+      <div class="spacer"></div>
+      <div class="game-pill" title="Oynadığınız oyun">
+        <svg class="i"><use href="#i-game"/></svg>
+        <select id="gameSelect"></select>
+        <button class="btn btn-ghost" id="addGameBtn" title="Yeni oyun ekle" style="padding:6px 8px"><svg class="i"><use href="#i-plus"/></svg></button>
+      </div>
+      <button class="btn btn-primary btn-lg" id="runTop"><svg class="i"><use href="#i-play"/></svg><span>Başlat</span></button>
+    </header>
+
+    <div class="content">
+      <div class="update-banner hidden" id="updBanner">
+        <div class="ic"><svg class="i"><use href="#i-download"/></svg></div>
+        <div class="tx"><b id="updTitle">Yeni sürüm hazır</b><span id="updSub">Tek tıkla güncelleyin; ayarlarınız korunur.</span><div class="bar hidden" id="updBar"><i></i></div></div>
+        <button class="btn btn-ghost" id="updLater">Sonra</button>
+        <button class="btn btn-primary" id="updNow"><svg class="i"><use href="#i-download"/></svg>Şimdi güncelle</button>
+      </div>
+
+      <!-- ================= ANA SAYFA ================= -->
+      <section class="page active" id="page-home">
+        <div class="grid">
+          <div class="card hero">
+            <div class="st">
+              <div class="k"><div class="dot" id="heroDot"></div><span id="heroKicker">DURUM</span></div>
+              <h2 id="heroTitle">Hazır</h2>
+              <p id="heroText">Altyazı alanını seçin ve Başlat'a basın.</p>
+            </div>
+            <div class="acts">
+              <button class="btn btn-primary btn-xl" id="runBig"><svg class="i"><use href="#i-play"/></svg><span>Başlat</span></button>
+              <div class="note" id="runHint"></div>
+            </div>
+          </div>
+
+          <div class="grid g-4">
+            <div class="card tile">
+              <div class="t-head"><div class="ic"><svg class="i"><use href="#i-cc"/></svg></div>Altyazı alanı</div>
+              <div class="val" id="tRegion">Seçilmedi</div>
+              <div class="sub" id="tRegionSub">Altyazının çıktığı yer</div>
+              <div class="t-act"><button class="btn" data-cmd="pickRegion"><svg class="i"><use href="#i-select"/></svg>Alan seç</button></div>
+            </div>
+            <div class="card tile">
+              <div class="t-head"><div class="ic"><svg class="i"><use href="#i-layers"/></svg></div>Ek alanlar</div>
+              <div class="val" id="tAreas">0 alan</div>
+              <div class="sub" id="tAreasSub">Menü, görev, eşya yazıları</div>
+              <div class="t-act"><button class="btn" data-go="areas">Alanları yönet</button></div>
+            </div>
+            <div class="card tile">
+              <div class="t-head"><div class="ic"><svg class="i"><use href="#i-lang"/></svg></div>Çeviri</div>
+              <div class="val" id="tEngine">Google</div>
+              <div class="sub" id="tEngineSub">İngilizce → Türkçe</div>
+              <div class="t-act"><button class="btn" data-go="translate">Çeviri ayarları</button></div>
+            </div>
+            <div class="card tile">
+              <div class="t-head"><div class="ic"><svg class="i"><use href="#i-key"/></svg></div>Kısayol</div>
+              <div class="val"><span class="kbd" id="tHotkey">Ctrl + Shift + 9</span></div>
+              <div class="sub">Oyundayken başlat / durdur</div>
+              <div class="t-act"><button class="btn" data-cmd="preview"><svg class="i"><use href="#i-eye"/></svg>Önizleme</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="ic"><svg class="i"><use href="#i-history"/></svg></div>
+              <div><h3>Son çeviriler</h3><p>Bir satıra tıklayınca Türkçesi kopyalanır.</p></div>
+            </div>
+            <table class="history" id="historyTable"></table>
+            <div class="empty" id="historyEmpty"><svg class="i"><use href="#i-cc"/></svg>Henüz çeviri yok. Başlat'a bastığınızda çeviriler burada görünür.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ALANLAR ================= -->
+      <section class="page" id="page-areas">
+        <div class="grid g-main">
+          <div class="grid">
+            <div class="card">
+              <div class="card-head">
+                <div class="ic"><svg class="i"><use href="#i-cc"/></svg></div>
+                <div><h3>Altyazı alanı</h3><p>Sürekli okunur; yazı çıkınca çevrilir.</p></div>
+              </div>
+              <div class="area" id="mainArea">
+                <div class="num"><svg class="i"><use href="#i-cc"/></svg></div>
+                <div class="info"><b id="mainAreaTitle">Seçilmedi</b><span id="mainAreaSub">Oyunda altyazının çıktığı yeri seçin.</span></div>
+                <div class="tools"><button class="btn btn-primary" data-cmd="pickRegion"><svg class="i"><use href="#i-select"/></svg>Alan seç</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div class="ic"><svg class="i"><use href="#i-layers"/></svg></div>
+                <div><h3>Ek alanlar</h3><p>Her satırın çevirisi İngilizce satırın tam üstüne yazılır.</p></div>
+              </div>
+              <div id="areaList"></div>
+              <p class="note err hidden" id="noCapture">Windows sürümünüz otomatik modu desteklemiyor (Windows 10 2004 veya üstü gerekir).</p>
+            </div>
+          </div>
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="card-head">
+                <div class="ic"><svg class="i"><use href="#i-zap"/></svg></div>
+                <div><h3>Otomatik ve elle çeviri</h3></div>
+              </div>
+              <div class="row"><div class="lbl"><b>Otomatik açık</b><span>Başlat'a basınca alan izlenir; yazı çıkınca çevrilir, kaybolunca çeviri de kaybolur. Kısayol çeviriyi gizler / gösterir.</span></div></div>
+              <div class="row"><div class="lbl"><b>Otomatik kapalı</b><span>Alan yalnızca kısayola basınca bir kez çevrilir.</span></div></div>
+              <div class="row">
+                <div class="lbl"><b>Elle çevirinin kalma süresi</b><span>0 = aynı kısayola tekrar basana kadar</span></div>
+                <div class="ctl range"><input type="range" min="0" max="60" step="1" data-set="areaSeconds"><output data-out="areaSeconds" data-suffix=" sn"></output></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div class="ic"><svg class="i"><use href="#i-select"/></svg></div>
+                <div><h3>Serbest alan</h3><p>Önceden seçmeden, ekranın herhangi bir yerini çevirin.</p></div>
+              </div>
+              <p style="margin:0">Oyundayken <span class="kbd" id="freeHotkey">Ctrl + Shift + 5</span> tuşlarına basın, istediğiniz yeri fareyle çizin; o alan bir kez çevrilir.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= GÖRÜNÜM ================= -->
+      <section class="page" id="page-look">
+        <div class="grid g-main">
+          <div class="grid">
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-type"/></svg></div><div><h3>Yazı</h3></div></div>
+              <div class="row"><div class="lbl"><b>Yazı tipi</b></div><div class="ctl"><select class="sel" data-set="fontFamily" id="fontSelect"></select></div></div>
+              <div class="row"><div class="lbl"><b>Yazı boyutu</b></div><div class="ctl range"><input type="range" min="12" max="80" data-set="fontSize"><output data-out="fontSize" data-suffix=" pt"></output></div></div>
+              <div class="row"><div class="lbl"><b>Kalın yazı</b></div><div class="ctl"><label class="switch"><input type="checkbox" data-set="fontBold"><i></i></label></div></div>
+              <div class="row"><div class="lbl"><b>Yazı rengi</b></div><div class="ctl"><label class="color"><input type="color" data-set="textColor"></label></div></div>
+              <div class="row"><div class="lbl"><b>Kenar çizgisi</b><span>Arka plan yokken okunurluğu artırır</span></div><div class="ctl range"><input type="range" min="0" max="6" data-set="outlineWidth"><output data-out="outlineWidth" data-suffix=" px"></output></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-layers"/></svg></div><div><h3>Arka plan</h3></div></div>
+              <div class="row"><div class="lbl"><b>Arka plan rengi</b></div><div class="ctl"><label class="color"><input type="color" data-set="bgColor"></label></div></div>
+              <div class="row"><div class="lbl"><b>Koyuluk</b><span>0 = arka plan yok, yalnızca kenarlı yazı</span></div><div class="ctl range"><input type="range" min="0" max="100" data-set="bgOpacity"><output data-out="bgOpacity" data-suffix=" %"></output></div></div>
+              <div class="row"><div class="lbl"><b>En fazla genişlik</b><span>Ekran genişliğine göre</span></div><div class="ctl range"><input type="range" min="30" max="100" data-set="maxWidthPercent"><output data-out="maxWidthPercent" data-suffix=" %"></output></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-move"/></svg></div><div><h3>Konum</h3><p>Çevirinin ekranda nerede görüneceği</p></div></div>
+              <div class="row">
+                <div class="ctl" style="flex:1">
+                  <div class="seg" data-seg="positionMode">
+                    <button data-value="cover" id="posCover">İngilizcenin üstüne</button>
+                    <button data-value="above">Alanın hemen üstüne</button>
+                    <button data-value="custom">Özel konum</button>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="lbl"><b>Özel konum</b><span id="dragHint">Altyazıyı ekranda fareyle sürükleyip yerini belirleyin.</span></div>
+                <div class="ctl"><button class="btn" id="dragBtn" data-cmd="dragMode"><svg class="i"><use href="#i-move"/></svg><span>Sürükleyerek ayarla</span></button></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid" style="align-content:start; position:sticky; top:0">
+            <div class="card">
+              <div class="card-head">
+                <div class="ic"><svg class="i"><use href="#i-eye"/></svg></div>
+                <div><h3>Önizleme</h3><p>Ayarlar değiştikçe güncellenir</p></div>
+                <div class="right"><button class="btn btn-primary" data-cmd="preview"><svg class="i"><use href="#i-eye"/></svg>Ekranda göster</button></div>
+              </div>
+              <div class="preview" id="preview">
+                <div class="sun"></div><div class="hills"></div>
+                <div class="region"></div>
+                <div class="orig">MARCUS: We can't stay here, it'll be dark soon.</div>
+                <div class="sub-wrap" id="pvWrap"><div class="sub" id="pvSub">MARCUS: Burada kalamayız, yakında hava kararacak.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ÇEVİRİ ================= -->
+      <section class="page" id="page-translate">
+        <div class="grid g-2">
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-lang"/></svg></div><div><h3>Çeviri</h3></div></div>
+              <div class="row"><div class="lbl"><b>Çeviri dili</b></div><div class="ctl"><select class="sel" data-set="targetLang" id="langSelect"></select></div></div>
+              <div class="row"><div class="lbl"><b>Okuma sıklığı</b><span>Hızlı daha çabuk tepki verir, daha çok işlemci kullanır</span></div>
+                <div class="ctl"><div class="seg" data-seg="intervalMs" data-num><button data-value="300">Hızlı</button><button data-value="500">Normal</button><button data-value="1000">Yavaş</button></div></div></div>
+              <div class="row"><div class="lbl"><b>Okumayı iyileştir</b><span>Renkli ya da soluk yazılarda kontrastı artırır</span></div><div class="ctl"><label class="switch"><input type="checkbox" data-set="enhance"><i></i></label></div></div>
+              <div class="row"><div class="lbl"><b>Kayıtlı çeviriler</b><span>Tekrar eden cümleler kayıttan anında gelir</span></div><div class="ctl"><button class="btn" data-cmd="clearCache"><svg class="i"><use href="#i-trash"/></svg>Kaydı sil</button></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-cc"/></svg></div><div><h3>Konuşmacı adları</h3><p>"STRANGER: Hey, you!" → "YABANCI: Hey, sen!"</p></div></div>
+              <div class="row"><div class="lbl"><b>Adı cümleden ayır</b><span>Ad başta, sonda ya da ayrı satırda olabilir</span></div><div class="ctl"><label class="switch"><input type="checkbox" data-set="separateSpeakers"><i></i></label></div></div>
+              <div class="row"><div class="lbl"><b>Ayrı satırdaki adları tanı</b><span>Cümleler yanlışlıkla bölünüyorsa kapatın</span></div><div class="ctl"><label class="switch"><input type="checkbox" data-set="detectNameLines" data-dep="separateSpeakers"><i></i></label></div></div>
+              <div class="row"><div class="lbl"><b>Ad nasıl gösterilsin</b></div>
+                <div class="ctl"><div class="seg" data-seg="speakerMode" data-dep="separateSpeakers"><button data-value="translate">Çevir</button><button data-value="keep">Olduğu gibi</button><button data-value="hide">Gösterme</button></div></div></div>
+            </div>
+          </div>
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-sparkle"/></svg></div><div><h3>Çeviri motoru</h3></div></div>
+              <div class="choice" id="engineChoice">
+                <label data-engine="google"><input type="radio" name="eng"><div class="radio"></div><div><b>Google Çeviri</b><span>En hızlı, anahtar gerekmez</span></div></label>
+                <label data-engine="gemini"><input type="radio" name="eng"><div class="radio"></div><div><b>Gemini yapay zekâ</b><span>Doğal Türkçe, ücretsiz anahtar gerekir</span></div></label>
+              </div>
+              <div id="geminiBox" style="margin-top:14px">
+                <div class="row">
+                  <div class="lbl"><b>Gemini anahtarı</b><span>Ücretsizdir, kart istemez</span></div>
+                  <div class="ctl"><input class="txt" type="password" id="keyInput" placeholder="AIza..." style="width:220px"><button class="btn" data-cmd="openKeyPage"><svg class="i"><use href="#i-ext"/></svg>Anahtar al</button><button class="btn btn-primary" id="testKeyBtn">Dene</button></div>
+                </div>
+                <div class="row"><div class="lbl"><b>Kalite</b></div>
+                  <div class="ctl"><div class="seg" data-seg="geminiTier"><button data-value="lite">Hızlı</button><button data-value="flash">Kaliteli</button><button data-value="pro">En kaliteli</button></div></div></div>
+                <div class="row"><div class="lbl"><b>Bağlam kullan</b><span>Önceki 3 altyazıyı da gönderir, daha tutarlı çeviri</span></div><div class="ctl"><label class="switch"><input type="checkbox" data-set="useContext"><i></i></label></div></div>
+                <p class="note" id="keyResult"></p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="ic"><svg class="i"><use href="#i-scale"/></svg></div><div><h3>Karşılaştır</h3><p>Aynı cümle iki motorla yan yana</p></div></div>
+              <textarea class="txt" id="cmpText" style="min-height:76px; font-family:inherit; font-size:14px"></textarea>
+              <div style="margin-top:10px"><button class="btn btn-primary" id="cmpBtn">İki motorla çevir</button></div>
+              <div class="cmp-out">
+                <div class="cmp-box"><div class="h"><span class="badge">Google</span></div><div id="cmpG" class="muted">—</div></div>
+                <div class="cmp-box"><div class="h"><span class="badge ai">Gemini</span><span class="note" id="cmpModel"></span></div><div id="cmpM" class="muted">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SÖZLÜK ================= -->
+      <section class="page" id="page-glossary">
+        <div class="card" style="margin-bottom:18px">
+          <div class="row" style="padding:0">
+            <div class="lbl"><b>Sözlüğü kullan</b><span>Her satıra <span class="kbd">İngilizce = Türkçe</span> yazın. İsmin çevrilmemesi için iki tarafa aynısını yazın (ör. Geralt = Geralt).</span></div>
+            <div class="ctl"><label class="switch"><input type="checkbox" data-set="useGlossary"><i></i></label></div>
+          </div>
+        </div>
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-head"><div class="ic"><svg class="i"><use href="#i-game"/></svg></div><div><h3 id="gameGlossTitle">Bu oyunun sözlüğü</h3><p>Yalnızca bu oyunda geçerli, genel sözlüğü ezer</p></div></div>
+            <textarea class="txt" id="gameGloss" spellcheck="false" style="min-height:420px"></textarea>
+            <div class="empty hidden" id="noGameGloss"><svg class="i"><use href="#i-game"/></svg>Oyuna özel sözlük için üst çubuktan oyununuzu ekleyin.</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="ic"><svg class="i"><use href="#i-book"/></svg></div><div><h3>Genel sözlük</h3><p>Tüm oyunlarda geçerli</p></div></div>
+            <textarea class="txt" id="generalGloss" spellcheck="false" style="min-height:420px"></textarea>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; margin-top:18px">
+          <button class="btn btn-primary btn-lg" id="saveGloss"><svg class="i"><use href="#i-check"/></svg>Sözlüğü kaydet</button>
+          <span class="note" id="glossNote"></span>
+        </div>
+      </section>
+
+      <!-- ================= KISAYOLLAR ================= -->
+      <section class="page" id="page-keys">
+        <div class="grid g-main">
+          <div class="card">
+            <div class="card-head">
+              <div class="ic"><svg class="i"><use href="#i-key"/></svg></div>
+              <div><h3>Kısayollar</h3><p>Uygulama arka plandayken, oyunun içindeyken de çalışır.</p></div>
+              <div class="right"><button class="btn" data-cmd="resetHotkeys"><svg class="i"><use href="#i-refresh"/></svg>Varsayılanlar</button></div>
+            </div>
+            <div id="hkList"></div>
+            <p class="note err hidden" id="hkProblems"></p>
+          </div>
+          <div class="card" style="align-self:start">
+            <div class="card-head"><div class="ic"><svg class="i"><use href="#i-zap"/></svg></div><div><h3>Nasıl değiştirilir?</h3></div></div>
+            <div class="row"><div class="lbl"><b>1. Kutuya tıklayın</b><span>Kutu "Tuşlara basın…" yazısına döner.</span></div></div>
+            <div class="row"><div class="lbl"><b>2. Yeni kombinasyona basın</b><span>Örn. Ctrl + Shift + 9. Sayı tuş takımı (Num 1) tek başına da kullanılabilir.</span></div></div>
+            <div class="row"><div class="lbl"><b>Kaldırmak için</b><span>Kutu seçiliyken Backspace'e basın. Vazgeçmek için Esc.</span></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"><svg class="i"><use href="#i-check"/></svg><span></span></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const PAGES = {
+  home: ["Ana sayfa", "Ekrandaki İngilizce yazıyı okur, çevirir ve altyazı olarak gösterir."],
+  areas: ["Alanlar", "Altyazı alanı ve menü, görev, eşya yazıları için ek alanlar"],
+  look: ["Görünüm", "Altyazının nasıl ve nerede görüneceği"],
+  translate: ["Çeviri", "Çeviri dili, konuşmacı adları ve çeviri motoru"],
+  glossary: ["Sözlük", "İsimleri ve terimleri istediğiniz gibi çevirtin"],
+  keys: ["Kısayollar", "Oyundan çıkmadan kullanılan tuşlar"],
+};
+
+let S = null;          // C# tarafından gelen durum
+let page = "home";
+let history = [];
+let capturing = null;
+const pending = {};
+let reqId = 0;
+
+/* ---------------- Köprü (C# ↔ arayüz) ---------------- */
+const hasHost = !!(window.chrome && window.chrome.webview);
+function post(msg) { if (hasHost) window.chrome.webview.postMessage(msg); else Demo.handle(msg); }
+function send(cmd, data = {}) { post({ cmd, ...data }); }
+function ask(cmd, data = {}) { return new Promise(res => { const id = ++reqId; pending[id] = res; post({ cmd, id, ...data }); }); }
+function onMessage(m) {
+  if (m.type === "state") { S = m.state; render(); }
+  else if (m.type === "status") { if (S) { S.status = m.text; S.statusError = m.error; S.running = m.running ?? S.running; renderStatus(); } }
+  else if (m.type === "history") { history.unshift(m.item); history = history.slice(0, 200); renderHistory(); }
+  else if (m.type === "historyAll") { history = m.items || []; renderHistory(); }
+  else if (m.type === "result") { const r = pending[m.id]; if (r) { delete pending[m.id]; r(m); } }
+  else if (m.type === "toast") toast(m.text);
+  else if (m.type === "update") { if (S) { S.update = m.update; renderUpdate(); } }
+}
+if (hasHost) window.chrome.webview.addEventListener("message", e => onMessage(e.data));
+
+/* ---------------- Gezinme ---------------- */
+function go(p) {
+  page = p;
+  $$("#nav button").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+  $$(".page").forEach(s => s.classList.toggle("active", s.id === "page-" + p));
+  $("#pageTitle").textContent = PAGES[p][0];
+  $("#pageSub").textContent = PAGES[p][1];
+  $(".content").scrollTop = 0;
+  if (p === "look") renderPreview();
+}
+$$("#nav button").forEach(b => b.onclick = () => go(b.dataset.page));
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
+  const c = e.target.closest("[data-cmd]"); if (c && !c.disabled) send(c.dataset.cmd);
+});
+
+/* ---------------- Ayar bağlama ---------------- */
+const timers = {};
+function setValue(key, value, immediate) {
+  S[key] = value;
+  clearTimeout(timers[key]);
+  if (immediate) send("set", { key, value });
+  else timers[key] = setTimeout(() => send("set", { key, value }), 140);
+  renderOutputs(); renderPreview(); renderDeps(); renderTiles();
+  if (key === "engine" || key === "geminiKey") renderEngine();
+}
+$$("[data-set]").forEach(el => {
+  const key = el.dataset.set;
+  const live = el.type === "range" || el.type === "color";
+  el.addEventListener(live ? "input" : "change", () => {
+    const v = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value;
+    setValue(key, v, !live);
+  });
+});
+$$("[data-seg]").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const v = seg.hasAttribute("data-num") ? Number(b.dataset.value) : b.dataset.value;
+  setValue(seg.dataset.seg, v, true); renderSegs();
+}));
+$$("[data-theme-set]").forEach(b => b.onclick = () => { setValue("theme", b.dataset.themeSet, true); applyTheme(); });
+$$("#engineChoice label").forEach(l => l.onclick = e => { e.preventDefault(); setValue("engine", l.dataset.engine, true); renderEngine(); });
+
+/* ---------------- Çizim ---------------- */
+function applyTheme() {
+  document.documentElement.dataset.theme = S.theme === "light" ? "light" : "dark";
+  $$("[data-theme-set]").forEach(b => b.classList.toggle("on", b.dataset.themeSet === document.documentElement.dataset.theme));
+}
+function renderInputs() {
+  $$("[data-set]").forEach(el => {
+    if (el === document.activeElement && el.tagName !== "SELECT") return;
+    const v = S[el.dataset.set];
+    if (v === undefined) return;
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  });
+  renderOutputs(); renderSegs(); renderDeps();
+}
+function renderOutputs() { $$("[data-out]").forEach(o => o.textContent = S[o.dataset.out] + (o.dataset.suffix || "")); }
+function renderSegs() {
+  $$("[data-seg]").forEach(seg => $$("button", seg).forEach(b => b.classList.toggle("on", String(S[seg.dataset.seg]) === b.dataset.value)));
+  $("#posCover").disabled = !S.captureExcluded;
+}
+function renderDeps() {
+  $$("[data-dep]").forEach(el => {
+    const on = !!S[el.dataset.dep];
+    if (el.matches("input")) el.disabled = !on; else $$("button", el).forEach(b => b.disabled = !on);
+  });
+}
+function renderSelects() {
+  const fs = $("#fontSelect");
+  if (fs.options.length !== (S.fonts || []).length) fs.innerHTML = (S.fonts || []).map(f => `<option>${esc(f)}</option>`).join("");
+  fs.value = S.fontFamily;
+  const ls = $("#langSelect");
+  if (!ls.options.length) ls.innerHTML = S.languages.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join("");
+  ls.value = S.targetLang;
+  const gs = $("#gameSelect");
+  gs.innerHTML = `<option value="">Oyun seçilmedi</option>` + S.games.map(g => `<option>${esc(g)}</option>`).join("") +
+    `<option value="__new">+ Yeni oyun ekle…</option>` + (S.currentGame ? `<option value="__del">Bu oyunu sil…</option>` : "");
+  gs.value = S.currentGame || "";
+}
+function renderStatus() {
+  const run = S.running;
+  for (const id of ["#runTop", "#runBig"]) {
+    const b = $(id);
+    b.className = "btn " + (run ? "btn-danger" : "btn-primary") + (id === "#runBig" ? " btn-xl" : " btn-lg");
+    b.innerHTML = `<svg class="i"><use href="#i-${run ? "stop" : "play"}"/></svg><span>${run ? "Durdur" : "Başlat"}</span>`;
+    b.disabled = !S.ocrOk;
+  }
+  const dotCls = "dot" + (S.statusError ? " err" : run ? " on" : "");
+  $("#heroDot").className = dotCls; $("#miniDot").className = dotCls;
+  $("#heroKicker").textContent = run ? "ÇALIŞIYOR" : "DURUM";
+  $("#heroTitle").textContent = run ? (S.status.replace(/^Çalışıyor…\s*/, "") || "Çeviri açık") : (S.statusError ? "Dikkat" : "Hazır");
+  const ht = $("#heroText");
+  ht.textContent = run ? (S.currentGame ? S.currentGame + " için çeviri açık. Oyuna dönebilirsiniz." : "Çeviri açık. Oyuna dönebilirsiniz.")
+                       : (S.statusError ? S.status : (S.status && S.status !== "Hazır." ? S.status : "Altyazı alanını seçin ve Başlat'a basın."));
+  if (run && S.statusError) ht.textContent = S.status;
+  ht.className = S.statusError ? "err" : "";
+  $("#miniTitle").textContent = run ? "Çalışıyor" : (S.statusError ? "Dikkat" : "Hazır");
+  $("#miniSub").textContent = run ? (S.currentGame || "Çeviri açık") : "Çeviri kapalı";
+  $("#runHint").innerHTML = `ya da oyunda <span class="kbd">${esc(S.hotkeys.toggle.text)}</span>`;
+}
+function renderTiles() {
+  $("#tRegion").textContent = S.region ? `${S.region.w} × ${S.region.h}` : "Seçilmedi";
+  $("#tRegionSub").textContent = S.region ? "piksel, " + (S.currentGame || "genel") : "Altyazının çıktığı yeri seçin";
+  const set = S.areas.filter(a => a.set), auto = set.filter(a => a.auto);
+  $("#tAreas").textContent = set.length ? `${set.length} alan` : "Yok";
+  $("#tAreasSub").textContent = set.length ? `${auto.length} tanesi otomatik` : "Menü, görev, eşya yazıları";
+  const gem = S.engine === "gemini";
+  $("#tEngine").innerHTML = gem ? `Gemini <span class="badge ai">YZ</span>` : "Google Çeviri";
+  const lang = (S.languages.find(l => l.code === S.targetLang) || {}).name || S.targetLang;
+  $("#tEngineSub").textContent = "İngilizce → " + lang;
+  $("#tHotkey").textContent = S.hotkeys.toggle.text;
+}
+function renderHistory() {
+  const t = $("#historyTable");
+  $("#historyEmpty").classList.toggle("hidden", history.length > 0);
+  t.innerHTML = history.slice(0, 60).map((h, i) => `<tr data-i="${i}"><td><span class="badge ${h.engine === "Gemini" ? "ai" : ""}">${esc(h.engine || "—")}</span></td>
+    <td><div class="tr">${esc(h.tr)}</div><div class="src">${esc(h.src)}</div></td></tr>`).join("");
+}
+$("#historyTable").addEventListener("click", e => {
+  const r = e.target.closest("tr"); if (!r) return;
+  send("copy", { text: history[+r.dataset.i].tr }); toast("Kopyalandı");
+});
+function renderAreas() {
+  const r = S.region;
+  $("#mainAreaTitle").textContent = r ? `${r.w} × ${r.h} piksel` : "Seçilmedi";
+  $("#mainAreaSub").textContent = r ? `Konum: ${r.x}, ${r.y}` + (S.currentGame ? ` · ${S.currentGame} için kayıtlı` : "") : "Oyunda altyazının çıktığı yeri seçin.";
+  $("#mainArea").classList.toggle("set", !!r);
+  $("#areaList").innerHTML = S.areas.map((a, i) => `
+    <div class="area ${a.set ? "set" : ""}">
+      <div class="num">${i + 1}</div>
+      <div class="info"><b>Ek alan ${i + 1}</b><span>${a.set ? `${a.w} × ${a.h} piksel` : "Seçilmedi"} · <span class="kbd" style="padding:2px 6px">${esc(S.hotkeys["area" + (i + 1)].text)}</span></span></div>
+      <div class="tools">
+        <label class="auto-tag">Otomatik <span class="switch"><input type="checkbox" data-area-auto="${i}" ${a.auto && S.captureExcluded ? "checked" : ""} ${S.captureExcluded ? "" : "disabled"}><i></i></span></label>
+        <button class="btn" data-area="pick" data-i="${i}"><svg class="i"><use href="#i-select"/></svg>Seç</button>
+        <button class="btn" data-area="test" data-i="${i}" ${a.set ? "" : "disabled"}>Dene</button>
+        <button class="btn btn-ghost" data-area="clear" data-i="${i}" ${a.set ? "" : "disabled"} title="Temizle"><svg class="i"><use href="#i-trash"/></svg></button>
+      </div>
+    </div>`).join("");
+  $("#noCapture").classList.toggle("hidden", S.captureExcluded);
+  $("#freeHotkey").textContent = S.hotkeys.free.text;
+}
+$("#areaList").addEventListener("click", e => {
+  const b = e.target.closest("[data-area]"); if (!b || b.disabled) return;
+  send("area", { action: b.dataset.area, index: +b.dataset.i });
+});
+$("#areaList").addEventListener("change", e => {
+  const c = e.target.closest("[data-area-auto]"); if (!c) return;
+  send("area", { action: "auto", index: +c.dataset.areaAuto, value: c.checked });
+});
+function hexToRgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function renderPreview() {
+  if (!S) return;
+  const box = $("#preview"); const w = box.clientWidth || 640; const k = w / 1920;
+  const sub = $("#pvSub"), wrap = $("#pvWrap");
+  const px = S.fontSize * 96 / 72 * k * 1.6;
+  sub.style.fontFamily = `"${S.fontFamily}", "Segoe UI", sans-serif`;
+  sub.style.fontSize = px + "px";
+  sub.style.fontWeight = S.fontBold ? 700 : 400;
+  sub.style.color = S.textColor;
+  const o = S.outlineWidth * k * 1.6;
+  sub.style.textShadow = o > 0 ? [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].map(([x, y]) => `${x*o}px ${y*o}px 0 #000`).join(",") : "none";
+  sub.style.background = S.bgOpacity > 0 ? hexToRgba(S.bgColor, S.bgOpacity / 100) : "transparent";
+  sub.style.padding = `${px * .3}px ${px * .55}px`;
+  sub.style.maxWidth = S.maxWidthPercent + "%";
+  const cover = S.positionMode === "cover" && S.captureExcluded;
+  wrap.style.top = cover ? "78%" : S.positionMode === "custom" ? "8%" : "62%";
+  box.querySelector(".orig").style.visibility = cover ? "hidden" : "visible";
+}
+window.addEventListener("resize", renderPreview);
+function renderEngine() {
+  $$("#engineChoice label").forEach(l => l.classList.toggle("on", l.dataset.engine === S.engine));
+  $("#geminiBox").style.opacity = S.engine === "gemini" ? 1 : .55;
+  const k = $("#keyInput"); if (k !== document.activeElement) k.value = S.geminiKey || "";
+  const kr = $("#keyResult");
+  if (!kr.dataset.locked) { kr.className = "note"; kr.textContent = S.geminiModel && S.geminiKey ? "Kullanılan model: " + S.geminiModel : (S.engine === "gemini" && !S.geminiKey ? "Gemini için anahtarı yapıştırıp Dene'ye basın. Anahtar yokken Google Çeviri kullanılır." : ""); }
+  const ct = $("#cmpText"); if (!ct.value) ct.value = S.lastOriginal || "You've got some nerve showing your face around here after the stunt you pulled. Get lost before I change my mind.";
+}
+function renderGlossary() {
+  const hasGame = !!S.currentGame;
+  $("#gameGloss").classList.toggle("hidden", !hasGame);
+  $("#noGameGloss").classList.toggle("hidden", hasGame);
+  $("#gameGlossTitle").textContent = hasGame ? S.currentGame + " sözlüğü" : "Oyun sözlüğü";
+  if (document.activeElement !== $("#gameGloss") && !$("#gameGloss").dataset.dirty) $("#gameGloss").value = S.gameGlossary || "";
+  if (document.activeElement !== $("#generalGloss") && !$("#generalGloss").dataset.dirty) $("#generalGloss").value = S.generalGlossary || "";
+}
+function renderHotkeys() {
+  $("#hkList").innerHTML = S.actions.map(a => `
+    <div class="hk"><div class="name"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></div>
+      <button class="btn kbd hk-cap ${capturing === a.id ? "capturing" : ""}" data-hk="${a.id}">${capturing === a.id ? "Tuşlara basın…" : esc(S.hotkeys[a.id].text)}</button></div>`).join("");
+  const p = $("#hkProblems"); p.textContent = S.hotkeyProblems || ""; p.classList.toggle("hidden", !S.hotkeyProblems);
+}
+function renderDrag() {
+  const b = $("#dragBtn");
+  b.className = "btn" + (S.dragMode ? " btn-primary" : "");
+  b.querySelector("span").textContent = S.dragMode ? "Konumu kaydet" : "Sürükleyerek ayarla";
+  $("#dragHint").textContent = S.dragMode ? "Sarı çerçeveli altyazıyı ekranda sürükleyin, sonra Konumu kaydet'e basın." : "Altyazıyı ekranda fareyle sürükleyip yerini belirleyin.";
+}
+function render() {
+  if (!S) return;
+  applyTheme();
+  renderUpdate();
+  renderSelects(); renderInputs(); renderStatus(); renderTiles(); renderAreas();
+  renderEngine(); renderGlossary(); renderHotkeys(); renderDrag(); renderPreview();
+}
+
+/* ---------------- Güncelleme ---------------- */
+let updLater = null;
+function renderUpdate() {
+  const u = S.update || {};
+  $("#ver").innerHTML = "Altyazı çevirmeni · v" + esc(u.current || S.version) + (u.available ? '<span class="upd-dot" title="Yeni sürüm var"></span>' : "");
+  const busy = u.progress !== null && u.progress !== undefined;
+  const show = (u.available && updLater !== u.version) || busy;
+  $("#updBanner").classList.toggle("hidden", !show);
+  if (show) {
+    $("#updTitle").textContent = busy ? (u.progress >= 100 ? "Kuruluyor…" : `Overtext ${u.version} indiriliyor… %${u.progress}`) : `Overtext ${u.version} hazır`;
+    $("#updSub").textContent = busy ? "Overtext birazdan kapanıp yeni sürümle yeniden açılacak." :
+      (u.outside ? "Tek tıkla güncelleyin. Yeni sürüm Başlat menüsündeki Overtext olarak kurulur; ayarlarınız korunur." : "Tek tıkla güncelleyin; ayarlarınız, oyunlarınız ve sözlükleriniz korunur.");
+    $("#updBar").classList.toggle("hidden", !busy);
+    $("#updBar i").style.width = (u.progress || 0) + "%";
+    $("#updNow").disabled = busy; $("#updLater").classList.toggle("hidden", busy);
+  }
+  const m = $("#aboutModal"); if (m) fillAbout(m);
+}
+$("#updNow").onclick = () => send("installUpdate");
+$("#updLater").onclick = () => { updLater = S.update.version; renderUpdate(); };
+$("#ver").onclick = () => {
+  modal(`<div id="aboutModal">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${$(".logo").outerHTML}<div><h3 style="margin:0">Overtext</h3><div class="note" id="abVer"></div></div></div>
+      <div class="row" style="padding-top:4px"><div class="lbl"><b>Güncellemeleri otomatik denetle</b><span>Açılışta ve 6 saatte bir</span></div>
+        <div class="ctl"><label class="switch"><input type="checkbox" id="abAuto"><i></i></label></div></div>
+      <p class="note" id="abStatus" style="margin:10px 0 0"></p>
+      <div class="notes hidden" id="abNotes"></div>
+      <div class="acts"><button class="btn" data-close>Kapat</button><button class="btn" id="abCheck"><svg class="i"><use href="#i-refresh"/></svg>Şimdi denetle</button>
+        <button class="btn btn-primary hidden" id="abInstall"><svg class="i"><use href="#i-download"/></svg>Güncelle</button></div></div>`, bg => {
+      const m = $("#aboutModal", bg);
+      $("#abAuto", m).onchange = e => setValue("autoUpdate", e.target.checked, true);
+      $("#abCheck", m).onclick = () => send("checkUpdate");
+      $("#abInstall", m).onclick = () => { send("installUpdate"); closeModal(); };
+      fillAbout(m);
+    });
+};
+function fillAbout(m) {
+  const u = S.update || {};
+  $("#abVer", m).textContent = "Sürüm " + (u.current || S.version) + " · güncellemeler: github.com/" + (u.repo || "");
+  $("#abAuto", m).checked = !!S.autoUpdate;
+  const st = $("#abStatus", m);
+  st.textContent = u.checking ? "Denetleniyor…" : (u.status || "Henüz denetlenmedi.");
+  st.className = "note" + (u.statusError ? " err" : u.available ? " ok" : "");
+  $("#abCheck", m).disabled = !!u.checking;
+  $("#abInstall", m).classList.toggle("hidden", !u.available);
+  const n = $("#abNotes", m); n.classList.toggle("hidden", !(u.available && u.notes)); n.textContent = u.notes || "";
+}
+
+/* ---------------- Oyun seçimi ---------------- */
+$("#gameSelect").addEventListener("change", e => {
+  const v = e.target.value;
+  if (v === "__new") { e.target.value = S.currentGame || ""; newGame(); }
+  else if (v === "__del") { e.target.value = S.currentGame || ""; confirmBox(`"${S.currentGame}" silinsin mi?`, "Bu oyunun alanları ve sözlüğü silinir.", "Sil", () => send("deleteGame")); }
+  else send("switchGame", { name: v });
+});
+$("#addGameBtn").onclick = newGame;
+function newGame() {
+  modal(`<h3>Yeni oyun</h3><p>Her oyunun alanları ve sözlüğü ayrı saklanır.</p>
+    <input class="txt" id="newGameName" placeholder="Örn. Mafia: The Old Country" autocomplete="off">
+    <div class="acts"><button class="btn" data-close>Vazgeç</button><button class="btn btn-primary" id="newGameOk">Ekle</button></div>`, m => {
+      const inp = $("#newGameName", m); inp.focus();
+      const ok = () => { const n = inp.value.trim(); if (n) { send("switchGame", { name: n }); closeModal(); toast(n + " eklendi"); } };
+      $("#newGameOk", m).onclick = ok; inp.onkeydown = e => { if (e.key === "Enter") ok(); };
+    });
+}
+function confirmBox(title, text, okText, fn) {
+  modal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn" data-close>Vazgeç</button><button class="btn btn-danger" id="cOk">${esc(okText)}</button></div>`,
+    m => $("#cOk", m).onclick = () => { fn(); closeModal(); });
+}
+function modal(html, init) {
+  closeModal();
+  const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modalBg";
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); });
+  document.body.appendChild(bg); init && init(bg);
+}
+function closeModal() { $("#modalBg")?.remove(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !capturing) closeModal(); });
+function toast(text) { const t = $("#toast"); $("span", t).textContent = text; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---------------- Çalıştır ---------------- */
+$("#runTop").onclick = $("#runBig").onclick = () => send("toggleRun");
+
+/* ---------------- Sözlük ---------------- */
+["#gameGloss", "#generalGloss"].forEach(id => $(id).addEventListener("input", e => { e.target.dataset.dirty = "1"; $("#glossNote").textContent = "Kaydedilmemiş değişiklikler var"; $("#glossNote").className = "note"; }));
+$("#saveGloss").onclick = async () => {
+  const r = await ask("saveGlossary", { game: $("#gameGloss").value, general: $("#generalGloss").value });
+  delete $("#gameGloss").dataset.dirty; delete $("#generalGloss").dataset.dirty;
+  $("#glossNote").textContent = `Kaydedildi ✓  (${r.count} kelime)`; $("#glossNote").className = "note ok";
+};
+
+/* ---------------- Gemini ---------------- */
+$("#keyInput").addEventListener("change", e => setValue("geminiKey", e.target.value.trim(), true));
+$("#testKeyBtn").onclick = async () => {
+  const kr = $("#keyResult"); kr.dataset.locked = "1"; kr.className = "note"; kr.textContent = "Deneniyor…";
+  $("#testKeyBtn").disabled = true;
+  const r = await ask("testGemini", { key: $("#keyInput").value.trim() });
+  $("#testKeyBtn").disabled = false;
+  kr.className = "note " + (r.ok ? "ok" : "err"); kr.textContent = r.text;
+  setTimeout(() => delete kr.dataset.locked, 15000);
+};
+$("#cmpBtn").onclick = async () => {
+  const text = $("#cmpText").value.trim(); if (!text) return;
+  $("#cmpBtn").disabled = true; $("#cmpG").textContent = "…"; $("#cmpM").textContent = "…";
+  const r = await ask("compare", { text });
+  $("#cmpBtn").disabled = false;
+  $("#cmpG").textContent = r.google; $("#cmpM").textContent = r.gemini; $("#cmpModel").textContent = r.model || "";
+  $("#cmpG").className = $("#cmpM").className = "";
+};
+
+/* ---------------- Kısayol yakalama ---------------- */
+$("#hkList").addEventListener("click", e => {
+  const b = e.target.closest("[data-hk]"); if (!b) return;
+  capturing = b.dataset.hk; send("hotkeyCapture", { active: true }); renderHotkeys();
+});
+document.addEventListener("keydown", e => {
+  if (!capturing) return;
+  e.preventDefault(); e.stopPropagation();
+  const mods = (e.ctrlKey ? 2 : 0) | (e.altKey ? 1 : 0) | (e.shiftKey ? 4 : 0) | (e.metaKey ? 8 : 0);
+  const k = e.keyCode;
+  if ([16, 17, 18, 91, 92].includes(k)) { $(`[data-hk="${capturing}"]`).textContent = ["Ctrl", "Alt", "Shift"].filter((_, i) => mods & [2, 1, 4][i]).join(" + ") + " + …"; return; }
+  if (k === 27 && !mods) { endCapture(); return; }
+  const key = (k === 8 || k === 46) && !mods ? 0 : k;
+  send("setHotkey", { id: capturing, mods: key ? mods : 0, key });
+  endCapture();
+}, true);
+document.addEventListener("mousedown", e => { if (capturing && !e.target.closest("[data-hk]")) endCapture(); });
+function endCapture() { capturing = null; send("hotkeyCapture", { active: false }); renderHotkeys(); }
+
+/* ---------------- Tarayıcıda açılırsa: örnek verilerle gösterim ---------------- */
+const Demo = {
+  state: null,
+  handle(m) {
+    const s = this.state;
+    if (m.cmd === "ready") {
+      onMessage({ type: "state", state: s });
+      onMessage({ type: "historyAll", items: [
+        { engine: "Google", tr: "YABANCI: Bu beni sana hizmet etmeye itiyor. Sana harika bir haber vereyim:", src: "Stranger: It drives me to serve you. To bring you the great news:" },
+        { engine: "Google", tr: "Hadi, gitmemiz gerekiyor. Polis her an burada olabilir.", src: "Come on, we have to go. The cops could be here any minute." },
+        { engine: "Gemini", tr: "ENZO: Don Torrisi seni görmek istiyor. Hemen.", src: "ENZO: Don Torrisi wants to see you. Now." },
+        { engine: "Google", tr: "Envanter / Haritayı aç / Görevler", src: "Inventory / Open Map / Missions" },
+      ]});
+    } else if (m.cmd === "set") { s[m.key] = m.value; }
+    else if (m.cmd === "toggleRun") { s.running = !s.running; s.status = s.running ? "Çalışıyor… Çeviri gösteriliyor." : "Durduruldu."; onMessage({ type: "state", state: s }); }
+    else if (m.cmd === "switchGame") { if (m.name && !s.games.includes(m.name)) s.games.push(m.name); s.currentGame = m.name; onMessage({ type: "state", state: s }); }
+    else if (m.id) onMessage({ type: "result", id: m.id, ok: true, text: "Çalışıyor ✓ (örnek)", count: 3, google: "Google çevirisi (örnek)", gemini: "Gemini çevirisi (örnek)", model: "gemini-flash-latest" });
+  },
+};
+if (!hasHost) {
+  const hk = t => ({ text: t });
+  Demo.state = {
+    version: "1.3", theme: new URLSearchParams(location.search).get("theme") || "dark", running: new URLSearchParams(location.search).has("run"),
+    status: "Hazır.", statusError: false, ocrOk: true, captureExcluded: true,
+    currentGame: "Mafia: The Old Country", games: ["Cyberpunk 2077", "Mafia: The Old Country", "Red Dead Redemption 2"],
+    region: { x: 384, y: 860, w: 1152, h: 150 },
+    areas: [{ set: true, auto: true, w: 520, h: 300 }, { set: true, auto: false, w: 400, h: 120 }, { set: false, auto: true, w: 0, h: 0 }],
+    fontFamily: "Segoe UI", fonts: ["Arial", "Bahnschrift", "Calibri", "Segoe UI", "Tahoma", "Verdana"], fontSize: 26, fontBold: true,
+    textColor: "#ffffff", outlineWidth: 2, bgColor: "#0c0c0e", bgOpacity: 70, maxWidthPercent: 70, positionMode: "cover", dragMode: false,
+    intervalMs: 500, targetLang: "tr", languages: [{ code: "tr", name: "Türkçe" }, { code: "de", name: "Deutsch" }],
+    separateSpeakers: true, detectNameLines: true, speakerMode: "translate", enhance: false, useGlossary: true, areaSeconds: 8,
+    engine: "google", geminiKey: "", geminiModel: "", geminiTier: "flash", useContext: true, lastOriginal: "",
+    gameGlossary: "# MAFIA: THE OLD COUNTRY SÖZLÜĞÜ\nStranger = Yabancı\nDon = Don\nEnzo = Enzo\n", generalGlossary: "# GENEL SÖZLÜK\nHealth Potion = Can İksiri\n",
+    hotkeys: { toggle: hk("Ctrl + Shift + 9"), area1: hk("Ctrl + Shift + 1"), area2: hk("Ctrl + Shift + 2"), area3: hk("Ctrl + Shift + 3"), free: hk("Ctrl + Shift + 5") },
+    actions: [
+      { id: "toggle", name: "Altyazıyı başlat / durdur", desc: "Altyazı alanını ve otomatik ek alanları açar, kapatır" },
+      { id: "area1", name: "Ek alan 1", desc: "Çevirir ya da otomatik alanı gizler / gösterir" },
+      { id: "area2", name: "Ek alan 2", desc: "Çevirir ya da otomatik alanı gizler / gösterir" },
+      { id: "area3", name: "Ek alan 3", desc: "Çevirir ya da otomatik alanı gizler / gösterir" },
+      { id: "free", name: "Serbest alan", desc: "Ekranda bir yer çizin, bir kez çevrilir" }],
+    hotkeyProblems: "", autoUpdate: true,
+    update: { current: "1.3.0", available: new URLSearchParams(location.search).has("upd"), version: "1.4.0", notes: "- Örnek yenilik\n- Hata düzeltmeleri", checking: false,
+      status: "Yeni sürüm hazır: 1.4.0", statusError: false, progress: null, outside: false, repo: "berkyavuzaksoy53-gif/overtext" },
+  };
+  if (Demo.state.running) Demo.state.status = "Çalışıyor… Çeviri gösteriliyor.";
+  const p = new URLSearchParams(location.search).get("page"); if (p) setTimeout(() => go(p), 0);
+}
+go("home");
+send("ready");
+</script>
+</body>
+</html>
